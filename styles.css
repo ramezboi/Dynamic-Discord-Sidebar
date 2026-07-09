@@ -1,0 +1,124 @@
+/* ------------------------------------------------------------------ *
+ * No Disc Sidebar
+ *
+ * Discord lays the left region (server list + channel list + user
+ * panel) out with a CSS grid whose channel column is sized to
+ * min-content. To reclaim that space when collapsed we take the channel
+ * column out of grid flow (position: fixed), which collapses its track
+ * so the chat (1fr) grows leftward. The server rail keeps its column.
+ *
+ * The peek reveal is a clip-path wipe anchored to the LEFT edge of the
+ * overlay (which sits at the right edge of the server rail), so the
+ * channels appear to slide out from the server list rather than from
+ * the far left of the window. It animates in both directions.
+ * ------------------------------------------------------------------ */
+
+:root {
+  --nds-width: 240px;
+  --nds-left: 72px;
+  --nds-top: 0px;
+  --nds-height: 100vh;
+}
+
+/* --- Collapsed: float the channel column as a clipped overlay,
+       freeing its grid track so the chat expands leftward. --- */
+body.nds-collapsed .nds-collapsed-el {
+  position: fixed !important;
+  left: var(--nds-left) !important;
+  top: var(--nds-top) !important;
+  width: var(--nds-width) !important;
+  height: var(--nds-height) !important;
+  z-index: 1000 !important;
+  clip-path: inset(0 100% 0 0); /* fully hidden, anchored to left edge */
+  transform: translateX(-6px);
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 6px 0 20px rgba(0, 0, 0, 0.5);
+  transition: clip-path 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+  will-change: clip-path, transform;
+}
+
+/* the separate user panel (enhanced layout) anchors to the bottom */
+body.nds-collapsed .nds-userpanel-el {
+  top: auto !important;
+  bottom: 0 !important;
+  height: auto !important;
+}
+
+/* --- Peek: wipe the overlay open from the server list's right edge --- */
+body.nds-collapsed.nds-peek .nds-collapsed-el {
+  clip-path: inset(0 0 0 0);
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* --- Hide server rail: collapse its grid track, chat fills the gap --- */
+body.nds-servers-hidden .nds-guilds-el {
+  display: none !important;
+}
+
+/* --- Hover zone: thin strip just right of the server list --- */
+.nds-hover-zone {
+  position: fixed;
+  left: var(--nds-left);
+  top: var(--nds-top);
+  width: 16px;
+  height: var(--nds-height);
+  z-index: 999;
+  pointer-events: none;
+}
+
+body.nds-collapsed .nds-hover-zone {
+  pointer-events: auto;
+}
+
+/* subtle grabber hint showing where to hover */
+body.nds-collapsed .nds-hover-zone::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 42px;
+  border-radius: 0 4px 4px 0;
+  background: rgba(255, 255, 255, 0.16);
+  transition: background 0.15s ease, width 0.15s ease, height 0.15s ease;
+}
+
+body.nds-collapsed .nds-hover-zone:hover::before {
+  background: var(--brand-experiment, #5865f2);
+  width: 6px;
+  height: 64px;
+}
+
+/* --- Toolbar toggle buttons (dock left of the Inbox button) --- */
+.nds-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: 0 4px; /* fallback; JS copies the Inbox button's margins for even spacing */
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--interactive-normal, #b5bac1);
+  transition: color 0.15s ease;
+  -webkit-app-region: no-drag;
+}
+
+.nds-toggle-btn:hover {
+  color: var(--interactive-hover, #dbdee1);
+}
+
+.nds-toggle-btn.nds-active {
+  color: var(--brand-experiment, #5865f2);
+}
+
+.nds-toggle-btn svg {
+  width: 22px;
+  height: 22px;
+}
